@@ -15,6 +15,15 @@ export type ExpenseCategory =
   | 'ecologie'
   | 'autres'
 
+export interface SubSubCategory {
+  id: string
+  nom: string
+  description: string
+  baselineValue: number
+  minAdjustment: number
+  maxAdjustment: number
+}
+
 export interface SubCategory {
   id: string
   nom: string
@@ -22,6 +31,7 @@ export interface SubCategory {
   baselineValue: number
   minAdjustment: number
   maxAdjustment: number
+  subSubCategories?: SubSubCategory[] // Niveau supplémentaire de détail
 }
 
 export interface BudgetCategory {
@@ -36,7 +46,7 @@ export interface BudgetCategory {
   subCategories?: SubCategory[]
 }
 
-// Budget France 2024 (basé sur le PLF 2024)
+// Budget France 2024 (basé sur le PLF 2024) avec détails enrichis
 export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
   tva: {
     id: 'tva',
@@ -85,12 +95,40 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
     color: '#8b5cf6',
     subCategories: [
       {
+        id: 'ir_tranche0',
+        nom: 'Tranche 0% (non imposable)',
+        description: 'Revenus jusqu\'à 11 294€ - Actuellement exonérés',
+        baselineValue: 0, // Actuellement 0
+        minAdjustment: 0,
+        maxAdjustment: 500, // Permettre de créer un impôt
+        subSubCategories: [
+          {
+            id: 'ir_tranche0_taux',
+            nom: 'Taux d\'imposition',
+            description: 'Créer un taux pour les bas revenus (0-5%)',
+            baselineValue: 0,
+            minAdjustment: 0,
+            maxAdjustment: 500,
+          },
+        ],
+      },
+      {
         id: 'ir_tranche1',
         nom: 'Tranche 11%',
         description: 'Revenus de 11 295€ à 28 797€',
         baselineValue: 12.5,
         minAdjustment: -50,
-        maxAdjustment: 50,
+        maxAdjustment: 100,
+        subSubCategories: [
+          {
+            id: 'ir_tranche1_taux',
+            nom: 'Modifier le taux (actuellement 11%)',
+            description: 'Ajuster le taux de cette tranche',
+            baselineValue: 12.5,
+            minAdjustment: -50,
+            maxAdjustment: 100,
+          },
+        ],
       },
       {
         id: 'ir_tranche2',
@@ -98,7 +136,17 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
         description: 'Revenus de 28 797€ à 82 341€',
         baselineValue: 35.2,
         minAdjustment: -30,
-        maxAdjustment: 40,
+        maxAdjustment: 50,
+        subSubCategories: [
+          {
+            id: 'ir_tranche2_taux',
+            nom: 'Modifier le taux (actuellement 30%)',
+            description: 'Ajuster le taux de cette tranche',
+            baselineValue: 35.2,
+            minAdjustment: -30,
+            maxAdjustment: 50,
+          },
+        ],
       },
       {
         id: 'ir_tranche3',
@@ -107,6 +155,16 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
         baselineValue: 28.6,
         minAdjustment: -20,
         maxAdjustment: 50,
+        subSubCategories: [
+          {
+            id: 'ir_tranche3_taux',
+            nom: 'Modifier le taux (actuellement 41%)',
+            description: 'Ajuster le taux de cette tranche',
+            baselineValue: 28.6,
+            minAdjustment: -20,
+            maxAdjustment: 50,
+          },
+        ],
       },
       {
         id: 'ir_tranche4',
@@ -115,6 +173,24 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
         baselineValue: 17.5,
         minAdjustment: -20,
         maxAdjustment: 80,
+        subSubCategories: [
+          {
+            id: 'ir_tranche4_taux',
+            nom: 'Modifier le taux (actuellement 45%)',
+            description: 'Ajuster le taux de cette tranche',
+            baselineValue: 17.5,
+            minAdjustment: -20,
+            maxAdjustment: 80,
+          },
+          {
+            id: 'ir_tranche5_creer',
+            nom: 'Créer une tranche 50%+ (hauts revenus)',
+            description: 'Nouvelle tranche pour revenus > 500k€',
+            baselineValue: 0,
+            minAdjustment: 0,
+            maxAdjustment: 1000,
+          },
+        ],
       },
     ],
   },
@@ -131,7 +207,7 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
       {
         id: 'is_pme',
         nom: 'IS PME (15%)',
-        description: 'Taux réduit pour les PME',
+        description: 'Taux réduit pour les PME < 42k€ de bénéfices',
         baselineValue: 8.5,
         minAdjustment: -50,
         maxAdjustment: 100,
@@ -143,6 +219,32 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
         baselineValue: 56.8,
         minAdjustment: -30,
         maxAdjustment: 40,
+        subSubCategories: [
+          {
+            id: 'is_eti',
+            nom: 'ETI (250-5000 salariés)',
+            description: 'Entreprises de taille intermédiaire',
+            baselineValue: 18.5,
+            minAdjustment: -30,
+            maxAdjustment: 50,
+          },
+          {
+            id: 'is_grandes',
+            nom: 'Grandes entreprises (5000+ salariés)',
+            description: 'Multinationales et grands groupes',
+            baselineValue: 28.3,
+            minAdjustment: -20,
+            maxAdjustment: 60,
+          },
+          {
+            id: 'is_superprofits',
+            nom: 'Taxe superprofits',
+            description: 'Contribution exceptionnelle sur profits anormaux',
+            baselineValue: 10.0,
+            minAdjustment: -100,
+            maxAdjustment: 200,
+          },
+        ],
       },
     ],
   },
@@ -195,10 +297,52 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
       {
         id: 'droits_succession',
         nom: 'Droits de succession',
-        description: 'Impôt sur les héritages',
+        description: 'Impôt sur les héritages et donations',
         baselineValue: 18.5,
-        minAdjustment: -30,
-        maxAdjustment: 100,
+        minAdjustment: -50,
+        maxAdjustment: 150,
+        subSubCategories: [
+          {
+            id: 'succession_petit',
+            nom: 'Patrimoine < 100k€',
+            description: 'Petits héritages (actuellement souvent exonérés)',
+            baselineValue: 0.5,
+            minAdjustment: -100,
+            maxAdjustment: 500,
+          },
+          {
+            id: 'succession_moyen',
+            nom: 'Patrimoine 100k€ - 500k€',
+            description: 'Héritages moyens (maison familiale)',
+            baselineValue: 3.2,
+            minAdjustment: -50,
+            maxAdjustment: 150,
+          },
+          {
+            id: 'succession_eleve',
+            nom: 'Patrimoine 500k€ - 2M€',
+            description: 'Héritages importants',
+            baselineValue: 6.8,
+            minAdjustment: -30,
+            maxAdjustment: 100,
+          },
+          {
+            id: 'succession_tres_eleve',
+            nom: 'Patrimoine 2M€ - 10M€',
+            description: 'Grandes fortunes',
+            baselineValue: 5.2,
+            minAdjustment: -20,
+            maxAdjustment: 80,
+          },
+          {
+            id: 'succession_extreme',
+            nom: 'Patrimoine > 10M€',
+            description: 'Très grandes fortunes',
+            baselineValue: 2.8,
+            minAdjustment: -20,
+            maxAdjustment: 150,
+          },
+        ],
       },
       {
         id: 'taxes_financieres',
@@ -207,6 +351,32 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
         baselineValue: 12.3,
         minAdjustment: -50,
         maxAdjustment: 200,
+        subSubCategories: [
+          {
+            id: 'ttf_actions',
+            nom: 'TTF sur actions',
+            description: 'Taxe sur transactions boursières',
+            baselineValue: 8.5,
+            minAdjustment: -50,
+            maxAdjustment: 200,
+          },
+          {
+            id: 'ttf_derives',
+            nom: 'Taxe produits dérivés',
+            description: 'Options, futures, swaps',
+            baselineValue: 2.3,
+            minAdjustment: -50,
+            maxAdjustment: 300,
+          },
+          {
+            id: 'taxe_crypto',
+            nom: 'Taxe crypto-actifs',
+            description: 'Bitcoin, Ethereum et autres cryptos',
+            baselineValue: 1.5,
+            minAdjustment: -50,
+            maxAdjustment: 500,
+          },
+        ],
       },
       {
         id: 'recettes_non_fiscales',
@@ -226,11 +396,10 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
     nom: 'Charge de la Dette',
     description: 'Intérêts de la dette publique - Coût incompressible',
     baselineValue: 52.2,
-    minAdjustment: 0, // Non modifiable
-    maxAdjustment: 0, // Non modifiable
+    minAdjustment: 0,
+    maxAdjustment: 0,
     icon: 'landmark',
     color: '#6b7280',
-    // Pas de sous-catégories - incompressible
   },
   regalien: {
     id: 'regalien',
@@ -249,6 +418,32 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 47.2,
         minAdjustment: -30,
         maxAdjustment: 50,
+        subSubCategories: [
+          {
+            id: 'defense_personnel',
+            nom: 'Personnel militaire',
+            description: 'Effectifs et soldes des militaires',
+            baselineValue: 22.5,
+            minAdjustment: -30,
+            maxAdjustment: 40,
+          },
+          {
+            id: 'defense_equipement',
+            nom: 'Équipements & armement',
+            description: 'Chars, avions, navires, missiles',
+            baselineValue: 18.2,
+            minAdjustment: -40,
+            maxAdjustment: 60,
+          },
+          {
+            id: 'defense_operations',
+            nom: 'Opérations extérieures',
+            description: 'OPEX et missions internationales',
+            baselineValue: 6.5,
+            minAdjustment: -50,
+            maxAdjustment: 80,
+          },
+        ],
       },
       {
         id: 'securite_interieure',
@@ -257,6 +452,24 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 15.8,
         minAdjustment: -20,
         maxAdjustment: 40,
+        subSubCategories: [
+          {
+            id: 'police_effectifs',
+            nom: 'Effectifs police/gendarmerie',
+            description: 'Nombre d\'agents et rémunération',
+            baselineValue: 12.3,
+            minAdjustment: -20,
+            maxAdjustment: 40,
+          },
+          {
+            id: 'police_equipement',
+            nom: 'Équipements sécurité',
+            description: 'Véhicules, technologies, armement',
+            baselineValue: 3.5,
+            minAdjustment: -30,
+            maxAdjustment: 60,
+          },
+        ],
       },
       {
         id: 'justice',
@@ -265,6 +478,32 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 9.6,
         minAdjustment: -20,
         maxAdjustment: 60,
+        subSubCategories: [
+          {
+            id: 'justice_magistrats',
+            nom: 'Magistrats et greffiers',
+            description: 'Effectifs et rémunération',
+            baselineValue: 4.2,
+            minAdjustment: -15,
+            maxAdjustment: 50,
+          },
+          {
+            id: 'justice_prisons',
+            nom: 'Administration pénitentiaire',
+            description: 'Prisons, réinsertion',
+            baselineValue: 4.1,
+            minAdjustment: -20,
+            maxAdjustment: 60,
+          },
+          {
+            id: 'justice_aide',
+            nom: 'Aide juridictionnelle',
+            description: 'Accès à la justice pour tous',
+            baselineValue: 1.3,
+            minAdjustment: -30,
+            maxAdjustment: 100,
+          },
+        ],
       },
       {
         id: 'affaires_etrangeres',
@@ -293,6 +532,32 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 18.2,
         minAdjustment: -30,
         maxAdjustment: 50,
+        subSubCategories: [
+          {
+            id: 'rsa',
+            nom: 'RSA',
+            description: 'Revenu de solidarité active',
+            baselineValue: 11.5,
+            minAdjustment: -40,
+            maxAdjustment: 60,
+          },
+          {
+            id: 'aah',
+            nom: 'AAH',
+            description: 'Allocation adulte handicapé',
+            baselineValue: 4.2,
+            minAdjustment: -20,
+            maxAdjustment: 50,
+          },
+          {
+            id: 'autres_minimas',
+            nom: 'Autres aides',
+            description: 'ASS, minimum vieillesse, etc.',
+            baselineValue: 2.5,
+            minAdjustment: -30,
+            maxAdjustment: 50,
+          },
+        ],
       },
       {
         id: 'hebergement_logement',
@@ -301,6 +566,24 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 15.6,
         minAdjustment: -40,
         maxAdjustment: 50,
+        subSubCategories: [
+          {
+            id: 'apl',
+            nom: 'APL & aides au logement',
+            description: 'Aides personnalisées au logement',
+            baselineValue: 13.2,
+            minAdjustment: -40,
+            maxAdjustment: 40,
+          },
+          {
+            id: 'hebergement_urgence',
+            nom: 'Hébergement d\'urgence',
+            description: 'SDF, centres d\'accueil',
+            baselineValue: 2.4,
+            minAdjustment: -30,
+            maxAdjustment: 80,
+          },
+        ],
       },
       {
         id: 'handicap',
@@ -337,6 +620,32 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 24.5,
         minAdjustment: -15,
         maxAdjustment: 30,
+        subSubCategories: [
+          {
+            id: 'primaire_enseignants',
+            nom: 'Effectifs enseignants',
+            description: 'Nombre de professeurs des écoles (350 000)',
+            baselineValue: 18.2,
+            minAdjustment: -15,
+            maxAdjustment: 40,
+          },
+          {
+            id: 'primaire_salaires',
+            nom: 'Salaires enseignants',
+            description: 'Niveau de rémunération moyen',
+            baselineValue: 0, // Inclus dans effectifs - variation
+            minAdjustment: -10,
+            maxAdjustment: 50,
+          },
+          {
+            id: 'primaire_moyens',
+            nom: 'Moyens pédagogiques',
+            description: 'Matériel, bâtiments, cantine',
+            baselineValue: 6.3,
+            minAdjustment: -20,
+            maxAdjustment: 50,
+          },
+        ],
       },
       {
         id: 'secondaire',
@@ -345,6 +654,32 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 35.2,
         minAdjustment: -15,
         maxAdjustment: 30,
+        subSubCategories: [
+          {
+            id: 'secondaire_enseignants',
+            nom: 'Effectifs enseignants',
+            description: 'Nombre de professeurs (380 000)',
+            baselineValue: 26.8,
+            minAdjustment: -15,
+            maxAdjustment: 35,
+          },
+          {
+            id: 'secondaire_salaires',
+            nom: 'Salaires enseignants',
+            description: 'Niveau de rémunération moyen',
+            baselineValue: 0, // Variation sur la base
+            minAdjustment: -10,
+            maxAdjustment: 50,
+          },
+          {
+            id: 'secondaire_moyens',
+            nom: 'Moyens pédagogiques',
+            description: 'Équipements, numérique, sorties',
+            baselineValue: 8.4,
+            minAdjustment: -25,
+            maxAdjustment: 50,
+          },
+        ],
       },
       {
         id: 'superieur',
@@ -353,6 +688,32 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 18.3,
         minAdjustment: -25,
         maxAdjustment: 50,
+        subSubCategories: [
+          {
+            id: 'universites',
+            nom: 'Universités publiques',
+            description: 'Dotation des universités',
+            baselineValue: 13.5,
+            minAdjustment: -20,
+            maxAdjustment: 50,
+          },
+          {
+            id: 'grandes_ecoles',
+            nom: 'Grandes écoles',
+            description: 'ENS, Polytechnique, ENA...',
+            baselineValue: 2.8,
+            minAdjustment: -40,
+            maxAdjustment: 40,
+          },
+          {
+            id: 'bourses_etudiants',
+            nom: 'Bourses étudiantes',
+            description: 'Aides financières aux étudiants',
+            baselineValue: 2.0,
+            minAdjustment: -30,
+            maxAdjustment: 100,
+          },
+        ],
       },
       {
         id: 'recherche',
@@ -361,6 +722,24 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 10.2,
         minAdjustment: -30,
         maxAdjustment: 80,
+        subSubCategories: [
+          {
+            id: 'recherche_fondamentale',
+            nom: 'Recherche fondamentale',
+            description: 'CNRS et laboratoires',
+            baselineValue: 6.5,
+            minAdjustment: -30,
+            maxAdjustment: 60,
+          },
+          {
+            id: 'recherche_appliquee',
+            nom: 'Recherche appliquée',
+            description: 'Innovation et transfert technologique',
+            baselineValue: 3.7,
+            minAdjustment: -30,
+            maxAdjustment: 100,
+          },
+        ],
       },
     ],
   },
@@ -381,6 +760,24 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 18.5,
         minAdjustment: -15,
         maxAdjustment: 40,
+        subSubCategories: [
+          {
+            id: 'hopitaux_personnel',
+            nom: 'Personnel hospitalier',
+            description: 'Effectifs et salaires soignants',
+            baselineValue: 12.8,
+            minAdjustment: -15,
+            maxAdjustment: 50,
+          },
+          {
+            id: 'hopitaux_equipement',
+            nom: 'Équipements médicaux',
+            description: 'Matériel, lits, technologies',
+            baselineValue: 5.7,
+            minAdjustment: -20,
+            maxAdjustment: 60,
+          },
+        ],
       },
       {
         id: 'prevention',
@@ -433,6 +830,32 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
         baselineValue: 14.8,
         minAdjustment: -30,
         maxAdjustment: 80,
+        subSubCategories: [
+          {
+            id: 'ferroviaire',
+            nom: 'Ferroviaire (SNCF, TER)',
+            description: 'Investissement trains et lignes',
+            baselineValue: 8.5,
+            minAdjustment: -30,
+            maxAdjustment: 80,
+          },
+          {
+            id: 'mobilites_douces',
+            nom: 'Mobilités douces',
+            description: 'Pistes cyclables, piétons',
+            baselineValue: 2.1,
+            minAdjustment: -50,
+            maxAdjustment: 200,
+          },
+          {
+            id: 'vehicules_electriques',
+            nom: 'Aides véhicules électriques',
+            description: 'Bonus écologique, bornes',
+            baselineValue: 4.2,
+            minAdjustment: -50,
+            maxAdjustment: 100,
+          },
+        ],
       },
       {
         id: 'energies_renouvelables',

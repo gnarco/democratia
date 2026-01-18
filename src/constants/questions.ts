@@ -6,6 +6,14 @@ export type QuestionCategory =
   | 'role_etat'
   | 'ecologie'
   | 'protection_sociale'
+  | 'immigration'
+  | 'securite'
+  | 'education'
+  | 'travail'
+  | 'dette'
+  | 'europe'
+  | 'retraites'
+  | 'logement'
 
 export type QuestionLevel =
   | 'decouverte'    // 2min, 5 questions
@@ -309,28 +317,364 @@ export const QUESTIONS_DECOUVERTE: Question[] = [
   },
 ]
 
+// Questions supplémentaires niveau Essentiel
+export const QUESTIONS_ESSENTIELLES: Question[] = [
+  {
+    id: 'q6-immigration',
+    code: 'immigration_politique',
+    category: 'immigration',
+    level: 'essentiel',
+    titre: 'Immigration et intégration',
+    description: 'Quelle politique d\'immigration la France devrait-elle adopter ?',
+    contexteData: {
+      statistique: 'Nombre de titres de séjour délivrés par an',
+      valeur: '~320 000',
+      source: 'Ministère de l\'Intérieur',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Accueil ouvert avec intégration renforcée',
+        impact: [
+          { type: 'depense', category: 'social', direction: 'increase', magnitude: 15 },
+          { type: 'depense', category: 'education', direction: 'increase', magnitude: 10 },
+        ],
+        ideologicalWeight: { solidarite: 80, interventionEtat: 40 },
+      },
+      {
+        id: 2,
+        texte: 'Immigration choisie selon les besoins économiques',
+        impact: [
+          { type: 'depense', category: 'social', direction: 'increase', magnitude: 5 },
+        ],
+        ideologicalWeight: { solidarite: 30, liberalisme: 40 },
+      },
+      {
+        id: 3,
+        texte: 'Réduction forte de l\'immigration',
+        impact: [
+          { type: 'depense', category: 'regalien', direction: 'increase', magnitude: 20 },
+          { type: 'depense', category: 'social', direction: 'decrease', magnitude: 10 },
+        ],
+        ideologicalWeight: { solidarite: -50, interventionEtat: 60 },
+      },
+    ],
+    ordre: 6,
+  },
+  {
+    id: 'q7-securite',
+    code: 'securite_justice',
+    category: 'securite',
+    level: 'essentiel',
+    titre: 'Sécurité et justice',
+    description: 'Faut-il augmenter significativement les moyens de la police et de la justice ?',
+    contexteData: {
+      statistique: 'Budget du ministère de l\'Intérieur',
+      valeur: '23 Md€',
+      source: 'PLF',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Oui, priorité absolue à la sécurité',
+        impact: [
+          { type: 'depense', category: 'regalien', direction: 'increase', magnitude: 30 },
+        ],
+        ideologicalWeight: { interventionEtat: 60 },
+      },
+      {
+        id: 2,
+        texte: 'Augmentation modérée avec réforme',
+        impact: [
+          { type: 'depense', category: 'regalien', direction: 'increase', magnitude: 15 },
+        ],
+        ideologicalWeight: { interventionEtat: 30 },
+      },
+      {
+        id: 3,
+        texte: 'Priorité à la prévention plutôt qu\'à la répression',
+        impact: [
+          { type: 'depense', category: 'education', direction: 'increase', magnitude: 15 },
+          { type: 'depense', category: 'social', direction: 'increase', magnitude: 10 },
+        ],
+        ideologicalWeight: { solidarite: 50, interventionEtat: 20 },
+      },
+    ],
+    ordre: 7,
+  },
+  {
+    id: 'q8-education',
+    code: 'education_systeme',
+    category: 'education',
+    level: 'essentiel',
+    titre: 'Système éducatif',
+    description: 'Comment réformer le système éducatif français ?',
+    contexteData: {
+      statistique: 'Budget de l\'Éducation nationale',
+      valeur: '63 Md€',
+      source: 'PLF',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Plus de moyens pour l\'école publique',
+        impact: [
+          { type: 'depense', category: 'education', direction: 'increase', magnitude: 25 },
+          { type: 'revenu', category: 'impot_revenu', direction: 'increase', magnitude: 5 },
+        ],
+        ideologicalWeight: { interventionEtat: 70, solidarite: 60, redistribution: 40 },
+      },
+      {
+        id: 2,
+        texte: 'Réforme avec autonomie des établissements',
+        impact: [
+          { type: 'depense', category: 'education', direction: 'increase', magnitude: 10 },
+        ],
+        ideologicalWeight: { interventionEtat: 20, liberalisme: 30 },
+      },
+      {
+        id: 3,
+        texte: 'Encourager le privé et la concurrence',
+        impact: [
+          { type: 'depense', category: 'education', direction: 'decrease', magnitude: 15 },
+          { type: 'revenu', category: 'impot_revenu', direction: 'decrease', magnitude: 5 },
+        ],
+        ideologicalWeight: { liberalisme: 70, interventionEtat: -50 },
+      },
+    ],
+    ordre: 8,
+  },
+  {
+    id: 'q9-travail',
+    code: 'travail_droit',
+    category: 'travail',
+    level: 'essentiel',
+    titre: 'Droit du travail',
+    description: 'Faut-il assouplir le droit du travail pour favoriser l\'emploi ou le renforcer pour protéger les salariés ?',
+    contexteData: {
+      statistique: 'Taux de chômage',
+      valeur: '7,3%',
+      source: 'INSEE',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Renforcer la protection des salariés',
+        impact: [
+          { type: 'depense', category: 'social', direction: 'increase', magnitude: 15 },
+        ],
+        ideologicalWeight: { solidarite: 70, interventionEtat: 50, liberalisme: -40 },
+      },
+      {
+        id: 2,
+        texte: 'Maintenir l\'équilibre actuel',
+        impact: [],
+        ideologicalWeight: { solidarite: 20, liberalisme: 20 },
+      },
+      {
+        id: 3,
+        texte: 'Flexibiliser pour créer de l\'emploi',
+        impact: [
+          { type: 'depense', category: 'social', direction: 'decrease', magnitude: 10 },
+          { type: 'revenu', category: 'impot_societes', direction: 'decrease', magnitude: 10 },
+        ],
+        ideologicalWeight: { liberalisme: 70, interventionEtat: -40 },
+      },
+    ],
+    ordre: 9,
+  },
+  {
+    id: 'q10-dette',
+    code: 'dette_publique',
+    category: 'dette',
+    level: 'essentiel',
+    titre: 'Dette publique',
+    description: 'La réduction de la dette publique doit-elle être une priorité ?',
+    contexteData: {
+      statistique: 'Dette publique en % du PIB',
+      valeur: '112%',
+      source: 'INSEE',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Oui, réduire la dette en priorité',
+        impact: [
+          { type: 'depense', category: 'charge_dette', direction: 'increase', magnitude: 20 },
+          { type: 'depense', category: 'social', direction: 'decrease', magnitude: 15 },
+          { type: 'depense', category: 'autres', direction: 'decrease', magnitude: 15 },
+        ],
+        ideologicalWeight: { liberalisme: 50, interventionEtat: -30 },
+      },
+      {
+        id: 2,
+        texte: 'Stabiliser la dette sans austérité',
+        impact: [
+          { type: 'depense', category: 'charge_dette', direction: 'increase', magnitude: 5 },
+        ],
+        ideologicalWeight: { liberalisme: 20 },
+      },
+      {
+        id: 3,
+        texte: 'Investir maintenant, la dette peut attendre',
+        impact: [
+          { type: 'depense', category: 'ecologie', direction: 'increase', magnitude: 20 },
+          { type: 'depense', category: 'education', direction: 'increase', magnitude: 15 },
+        ],
+        ideologicalWeight: { interventionEtat: 60, solidarite: 40, ecologie: 30 },
+      },
+    ],
+    ordre: 10,
+  },
+  {
+    id: 'q11-europe',
+    code: 'europe_souverainete',
+    category: 'europe',
+    level: 'essentiel',
+    titre: 'Europe et souveraineté',
+    description: 'Faut-il renforcer l\'intégration européenne ou privilégier la souveraineté nationale ?',
+    contexteData: {
+      statistique: 'Contribution française au budget UE',
+      valeur: '~27 Md€',
+      source: 'Commission européenne',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Plus d\'intégration européenne',
+        impact: [
+          { type: 'depense', category: 'autres', direction: 'increase', magnitude: 10 },
+        ],
+        ideologicalWeight: { ecologie: 20, solidarite: 30 },
+      },
+      {
+        id: 2,
+        texte: 'Statu quo avec réformes ciblées',
+        impact: [],
+        ideologicalWeight: {},
+      },
+      {
+        id: 3,
+        texte: 'Plus de souveraineté nationale',
+        impact: [
+          { type: 'depense', category: 'regalien', direction: 'increase', magnitude: 15 },
+          { type: 'depense', category: 'autres', direction: 'decrease', magnitude: 10 },
+        ],
+        ideologicalWeight: { interventionEtat: 40 },
+      },
+    ],
+    ordre: 11,
+  },
+  {
+    id: 'q12-retraites',
+    code: 'retraites_systeme',
+    category: 'retraites',
+    level: 'essentiel',
+    titre: 'Système de retraites',
+    description: 'Comment assurer l\'avenir du système de retraites ?',
+    contexteData: {
+      statistique: 'Dépenses de retraites',
+      valeur: '345 Md€',
+      source: 'COR',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Maintenir les droits, augmenter les cotisations',
+        impact: [
+          { type: 'revenu', category: 'autres_recettes', direction: 'increase', magnitude: 20 },
+          { type: 'depense', category: 'social', direction: 'increase', magnitude: 10 },
+        ],
+        ideologicalWeight: { solidarite: 70, redistribution: 50 },
+      },
+      {
+        id: 2,
+        texte: 'Réforme paramétrique (âge, durée)',
+        impact: [
+          { type: 'depense', category: 'social', direction: 'decrease', magnitude: 15 },
+        ],
+        ideologicalWeight: { liberalisme: 30 },
+      },
+      {
+        id: 3,
+        texte: 'Introduire une part de capitalisation',
+        impact: [
+          { type: 'depense', category: 'social', direction: 'decrease', magnitude: 20 },
+          { type: 'revenu', category: 'autres_recettes', direction: 'decrease', magnitude: 10 },
+        ],
+        ideologicalWeight: { liberalisme: 70, solidarite: -40 },
+      },
+    ],
+    ordre: 12,
+  },
+  {
+    id: 'q13-logement',
+    code: 'logement_politique',
+    category: 'logement',
+    level: 'essentiel',
+    titre: 'Politique du logement',
+    description: 'Comment résoudre la crise du logement en France ?',
+    contexteData: {
+      statistique: 'Nombre de mal-logés en France',
+      valeur: '4 millions',
+      source: 'Fondation Abbé Pierre',
+      annee: 2024,
+    },
+    options: [
+      {
+        id: 1,
+        texte: 'Construire plus de logements sociaux',
+        impact: [
+          { type: 'depense', category: 'autres', direction: 'increase', magnitude: 25 },
+        ],
+        ideologicalWeight: { solidarite: 70, interventionEtat: 60, redistribution: 40 },
+      },
+      {
+        id: 2,
+        texte: 'Encadrer les loyers et aider les locataires',
+        impact: [
+          { type: 'depense', category: 'social', direction: 'increase', magnitude: 15 },
+        ],
+        ideologicalWeight: { solidarite: 50, interventionEtat: 50 },
+      },
+      {
+        id: 3,
+        texte: 'Libérer le marché et réduire les normes',
+        impact: [
+          { type: 'depense', category: 'autres', direction: 'decrease', magnitude: 15 },
+        ],
+        ideologicalWeight: { liberalisme: 70, interventionEtat: -50 },
+      },
+    ],
+    ordre: 13,
+  },
+]
+
 // Export de toutes les questions
 export const ALL_QUESTIONS: Question[] = [
   ...QUESTIONS_DECOUVERTE,
-  // TODO: Ajouter les questions des autres niveaux
+  ...QUESTIONS_ESSENTIELLES,
 ]
 
 // Fonction pour obtenir les questions d'un niveau
 export function getQuestionsByLevel(level: QuestionLevel): Question[] {
-  // Pour le MVP, on utilise les questions découverte pour tous les niveaux
-  // avec répétition pour simuler les différentes longueurs
-  const baseQuestions = QUESTIONS_DECOUVERTE
-
   switch (level) {
     case 'decouverte':
-      return baseQuestions.slice(0, 5)
+      return QUESTIONS_DECOUVERTE.slice(0, 5)
     case 'essentiel':
-      return baseQuestions // TODO: ajouter plus de questions
+      return [...QUESTIONS_DECOUVERTE, ...QUESTIONS_ESSENTIELLES]
     case 'approfondi':
-      return baseQuestions // TODO: ajouter plus de questions
+      return [...QUESTIONS_DECOUVERTE, ...QUESTIONS_ESSENTIELLES] // TODO: ajouter plus de questions
     case 'expert':
-      return baseQuestions // TODO: ajouter plus de questions
+      return [...QUESTIONS_DECOUVERTE, ...QUESTIONS_ESSENTIELLES] // TODO: ajouter plus de questions
     default:
-      return baseQuestions
+      return QUESTIONS_DECOUVERTE
   }
 }

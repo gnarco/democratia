@@ -5,6 +5,11 @@ import { useRouter, useParams } from 'next/navigation'
 import { ArrowRight, ArrowLeft, Info, BarChart3 } from 'lucide-react'
 import { Button, Card, Progress } from '@/components/ui'
 import {
+  FreeResponseInput,
+  ResponseValidationModal,
+  type AnalyzedResponseData,
+} from '@/components/questionnaire'
+import {
   getQuestionsByLevel,
   type Question,
   type QuestionLevel,
@@ -13,8 +18,16 @@ import {
 
 interface UserResponse {
   questionId: string
-  selectedOption: number
-  optionData: QuestionOption
+  selectedOption: number | null // null si réponse libre
+  optionData: QuestionOption | null
+  // Données de réponse libre
+  freeResponse?: {
+    originalText: string
+    interpretation: string
+    resume: string
+    impacts: AnalyzedResponseData['impacts']
+    positionSpectre: AnalyzedResponseData['positionSpectre']
+  }
 }
 
 export default function QuestionnaireLevelPage() {
@@ -28,6 +41,11 @@ export default function QuestionnaireLevelPage() {
   const [selectedOption, setSelectedOption] = useState<number | null>(null)
   const [showContext, setShowContext] = useState(true)
 
+  // État pour la réponse libre
+  const [pendingAnalysis, setPendingAnalysis] = useState<AnalyzedResponseData | null>(null)
+  const [showValidationModal, setShowValidationModal] = useState(false)
+  const [hasFreeResponse, setHasFreeResponse] = useState(false)
+
   useEffect(() => {
     const q = getQuestionsByLevel(niveau)
     setQuestions(q)
@@ -37,14 +55,48 @@ export default function QuestionnaireLevelPage() {
   const isLastQuestion = currentIndex === questions.length - 1
   const progress = ((currentIndex + 1) / questions.length) * 100
 
-  const handleNext = () => {
-    if (selectedOption === null || !currentQuestion) return
+  // Vérifie si une réponse est sélectionnée (option ou libre validée)
+  const hasValidResponse = selectedOption !== null || hasFreeResponse
 
-    // Save response
+  // Quand l'IA analyse une réponse libre
+  const handleFreeResponseAnalyzed = (analysis: AnalyzedResponseData) => {
+    setPendingAnalysis(analysis)
+    setShowValidationModal(true)
+  }
+
+  // Quand l'utilisateur valide l'interprétation IA
+  const handleValidateAnalysis = () => {
+    if (!pendingAnalysis || !currentQuestion) return
+
+    // Désélectionner les options classiques
+    setSelectedOption(null)
+    setHasFreeResponse(true)
+
+    // Convertir l'analyse en format QuestionOption pour compatibilité
+    const freeResponseOption: QuestionOption = {
+      id: -1, // ID spécial pour réponse libre
+      texte: pendingAnalysis.resume,
+      impact: pendingAnalysis.impacts.map(imp => ({
+        type: imp.type,
+        category: imp.category as any,
+        direction: imp.direction,
+        magnitude: imp.magnitude,
+      })),
+      ideologicalWeight: pendingAnalysis.positionSpectre,
+    }
+
+    // Sauvegarder la réponse
     const response: UserResponse = {
       questionId: currentQuestion.id,
-      selectedOption,
-      optionData: currentQuestion.options[selectedOption],
+      selectedOption: null,
+      optionData: freeResponseOption,
+      freeResponse: {
+        originalText: pendingAnalysis.originalText,
+        interpretation: pendingAnalysis.interpretation,
+        resume: pendingAnalysis.resume,
+        impacts: pendingAnalysis.impacts,
+        positionSpectre: pendingAnalysis.positionSpectre,
+      },
     }
 
     const existingIndex = responses.findIndex(
@@ -58,17 +110,66 @@ export default function QuestionnaireLevelPage() {
       setResponses([...responses, response])
     }
 
+    setShowValidationModal(false)
+    setPendingAnalysis(null)
+  }
+
+  // Quand l'utilisateur rejette l'interprétation
+  const handleRejectAnalysis = () => {
+    setShowValidationModal(false)
+    setPendingAnalysis(null)
+    // L'utilisateur peut reformuler sa réponse
+  }
+
+  // Quand l'utilisateur sélectionne une option classique
+  const handleSelectOption = (index: number) => {
+    setSelectedOption(index)
+    setHasFreeResponse(false) // Annule toute réponse libre précédente
+  }
+
+  const handleNext = () => {
+    if (!hasValidResponse || !currentQuestion) return
+
+    // Si c'est une option classique, sauvegarder
+    if (selectedOption !== null) {
+      const response: UserResponse = {
+        questionId: currentQuestion.id,
+        selectedOption,
+        optionData: currentQuestion.options[selectedOption],
+      }
+
+      const existingIndex = responses.findIndex(
+        (r) => r.questionId === currentQuestion.id
+      )
+      if (existingIndex >= 0) {
+        const newResponses = [...responses]
+        newResponses[existingIndex] = response
+        setResponses(newResponses)
+      } else {
+        setResponses([...responses, response])
+      }
+    }
+
     if (isLastQuestion) {
+      // Récupérer toutes les réponses incluant la dernière
+      const allResponses = selectedOption !== null
+        ? [...responses.filter(r => r.questionId !== currentQuestion.id), {
+            questionId: currentQuestion.id,
+            selectedOption,
+            optionData: currentQuestion.options[selectedOption],
+          }]
+        : responses
+
       // Navigate to budget simulator with responses
-      // For now, we'll store in sessionStorage
       sessionStorage.setItem(
         'questionnaire_responses',
-        JSON.stringify([...responses, response])
+        JSON.stringify(allResponses)
       )
       router.push('/simulateur')
     } else {
       setCurrentIndex(currentIndex + 1)
       setSelectedOption(null)
+      setHasFreeResponse(false)
       setShowContext(true)
     }
   }
@@ -80,7 +181,13 @@ export default function QuestionnaireLevelPage() {
       const prevResponse = responses.find(
         (r) => r.questionId === questions[currentIndex - 1]?.id
       )
-      setSelectedOption(prevResponse?.selectedOption ?? null)
+      if (prevResponse?.freeResponse) {
+        setHasFreeResponse(true)
+        setSelectedOption(null)
+      } else {
+        setSelectedOption(prevResponse?.selectedOption ?? null)
+        setHasFreeResponse(false)
+      }
     }
   }
 
@@ -91,6 +198,11 @@ export default function QuestionnaireLevelPage() {
       </div>
     )
   }
+
+  // Récupérer la réponse libre actuelle si elle existe
+  const currentFreeResponse = responses.find(
+    r => r.questionId === currentQuestion.id
+  )?.freeResponse
 
   return (
     <div className="min-h-[calc(100vh-4rem)] px-4 py-8">
@@ -140,12 +252,12 @@ export default function QuestionnaireLevelPage() {
             </p>
           </div>
 
-          {/* Options */}
+          {/* Options classiques */}
           <div className="space-y-3">
             {currentQuestion.options.map((option, index) => (
               <button
                 key={option.id}
-                onClick={() => setSelectedOption(index)}
+                onClick={() => handleSelectOption(index)}
                 className={`
                   w-full p-4 rounded-xl text-left transition-all
                   border-2
@@ -153,6 +265,7 @@ export default function QuestionnaireLevelPage() {
                     ? 'bg-bleu-600/20 border-bleu-500 text-white'
                     : 'bg-slate-700/50 border-slate-600 text-slate-300 hover:border-slate-500'
                   }
+                  ${hasFreeResponse ? 'opacity-50' : ''}
                 `}
               >
                 <div className="flex items-center gap-3">
@@ -174,6 +287,26 @@ export default function QuestionnaireLevelPage() {
               </button>
             ))}
           </div>
+
+          {/* Affichage de la réponse libre validée */}
+          {hasFreeResponse && currentFreeResponse && (
+            <div className="mt-4 p-4 rounded-xl bg-purple-500/10 border-2 border-purple-500">
+              <div className="flex items-center gap-2 text-purple-400 text-sm font-medium mb-2">
+                <span>Ma réponse personnalisée</span>
+              </div>
+              <p className="text-white font-medium">{currentFreeResponse.resume}</p>
+              <p className="text-slate-400 text-sm mt-1 italic">
+                "{currentFreeResponse.originalText}"
+              </p>
+            </div>
+          )}
+
+          {/* Input réponse libre */}
+          <FreeResponseInput
+            question={currentQuestion}
+            onAnalyzed={handleFreeResponseAnalyzed}
+            disabled={selectedOption !== null}
+          />
         </Card>
 
         {/* Navigation */}
@@ -189,7 +322,7 @@ export default function QuestionnaireLevelPage() {
 
           <Button
             onClick={handleNext}
-            disabled={selectedOption === null}
+            disabled={!hasValidResponse}
             className="flex-1"
           >
             {isLastQuestion ? (
@@ -206,6 +339,15 @@ export default function QuestionnaireLevelPage() {
           </Button>
         </div>
       </div>
+
+      {/* Modal de validation */}
+      <ResponseValidationModal
+        isOpen={showValidationModal}
+        analysis={pendingAnalysis}
+        onValidate={handleValidateAnalysis}
+        onReject={handleRejectAnalysis}
+        onClose={() => setShowValidationModal(false)}
+      />
     </div>
   )
 }

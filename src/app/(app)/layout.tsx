@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { Scale, LogOut, User } from 'lucide-react'
+import { LogOut, User } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
+import { Logo } from '@/components/Logo'
 
 async function signOut() {
   'use server'
@@ -24,10 +25,7 @@ export default async function AppLayout({
       <header className="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-700">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-bleu-500 to-bleu-700 flex items-center justify-center">
-              <Scale className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-bold text-white">DEMOCRAT-IA</span>
+            <Logo size="md" />
           </Link>
 
           <div className="flex items-center gap-4">

@@ -2,9 +2,10 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, ArrowRight, ArrowLeft, Shield } from 'lucide-react'
+import { Check, ArrowRight, ArrowLeft, Shield, BookOpen, HelpCircle } from 'lucide-react'
 import { Button, Card, Progress } from '@/components/ui'
-import { FUNDAMENTAL_VALUES } from '@/constants/values'
+import { ConceptHighlight, ValueDeepDive } from '@/components/pedagogy'
+import { VISIBLE_VALUES } from '@/constants/values'
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -12,8 +13,12 @@ export default function OnboardingPage() {
   const [acceptedValues, setAcceptedValues] = useState<number[]>([])
   const [loading, setLoading] = useState(false)
 
-  const totalSteps = FUNDAMENTAL_VALUES.length
-  const currentValue = FUNDAMENTAL_VALUES[currentStep]
+  // État pour le système pédagogique
+  const [deepDiveOpen, setDeepDiveOpen] = useState(false)
+  const [highlightedConcept, setHighlightedConcept] = useState<string | undefined>()
+
+  const totalSteps = VISIBLE_VALUES.length
+  const currentValue = VISIBLE_VALUES[currentStep]
   const isLastStep = currentStep === totalSteps - 1
   const allAccepted = acceptedValues.length === totalSteps
 
@@ -54,6 +59,18 @@ export default function OnboardingPage() {
     router.push('/questionnaire')
   }
 
+  // Ouvre le modal d'approfondissement sur un concept spécifique
+  const handleConceptClick = (terme: string) => {
+    setHighlightedConcept(terme)
+    setDeepDiveOpen(true)
+  }
+
+  // Ouvre le modal d'approfondissement général
+  const handleDeepDive = () => {
+    setHighlightedConcept(undefined)
+    setDeepDiveOpen(true)
+  }
+
   return (
     <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-2xl">
@@ -65,6 +82,10 @@ export default function OnboardingPage() {
           <h1 className="text-3xl font-bold text-white">Nos valeurs fondamentales</h1>
           <p className="mt-2 text-slate-400">
             Pour rejoindre DEMOCRAT-IA, vous devez accepter ces {totalSteps} principes fondamentaux.
+          </p>
+          <p className="mt-1 text-sm text-slate-500">
+            <HelpCircle className="w-4 h-4 inline mr-1" />
+            Survolez les termes soulignés pour comprendre leur signification
           </p>
         </div>
 
@@ -83,7 +104,7 @@ export default function OnboardingPage() {
         </div>
 
         {/* Value Card */}
-        <Card className="mb-6" padding="lg">
+        <Card className="mb-4" padding="lg">
           <div className="flex items-start gap-4">
             <div
               className={`
@@ -105,11 +126,29 @@ export default function OnboardingPage() {
                 {currentValue.titre}
               </h2>
               <p className="text-slate-300 leading-relaxed">
-                {currentValue.description}
+                <ConceptHighlight
+                  text={currentValue.description}
+                  value={currentValue}
+                  onConceptClick={handleConceptClick}
+                />
               </p>
             </div>
           </div>
         </Card>
+
+        {/* Bouton En savoir plus */}
+        <button
+          onClick={handleDeepDive}
+          className="w-full mb-6 py-3 px-4 rounded-xl border border-slate-700
+                     bg-slate-800/50 hover:bg-slate-700/50
+                     flex items-center justify-center gap-2
+                     text-slate-300 hover:text-white
+                     transition-all group"
+        >
+          <BookOpen className="w-5 h-5 text-bleu-400 group-hover:text-bleu-300" />
+          <span>Approfondir cette valeur</span>
+          <ArrowRight className="w-4 h-4 opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all" />
+        </button>
 
         {/* Navigation */}
         <div className="flex gap-4">
@@ -145,7 +184,7 @@ export default function OnboardingPage() {
 
         {/* Summary */}
         <div className="mt-8 grid grid-cols-7 gap-2">
-          {FUNDAMENTAL_VALUES.map((value, index) => (
+          {VISIBLE_VALUES.map((value, index) => (
             <button
               key={value.id}
               onClick={() => setCurrentStep(index)}
@@ -158,7 +197,31 @@ export default function OnboardingPage() {
             />
           ))}
         </div>
+
+        {/* Légende */}
+        <div className="mt-4 flex justify-center gap-6 text-xs text-slate-500">
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-slate-600" />
+            <span>À accepter</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-bleu-500" />
+            <span>En cours</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-3 h-3 rounded-full bg-green-500" />
+            <span>Acceptée</span>
+          </div>
+        </div>
       </div>
+
+      {/* Modal d'approfondissement */}
+      <ValueDeepDive
+        value={currentValue}
+        isOpen={deepDiveOpen}
+        onClose={() => setDeepDiveOpen(false)}
+        highlightedConcept={highlightedConcept}
+      />
     </div>
   )
 }

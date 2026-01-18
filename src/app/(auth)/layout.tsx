@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Scale } from 'lucide-react'
+import { Logo } from '@/components/Logo'
 
 export default function AuthLayout({
   children,
@@ -11,10 +11,7 @@ export default function AuthLayout({
       {/* Header */}
       <header className="p-4">
         <Link href="/" className="flex items-center gap-2 w-fit">
-          <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-bleu-500 to-bleu-700 flex items-center justify-center">
-            <Scale className="w-6 h-6 text-white" />
-          </div>
-          <span className="text-xl font-bold text-white">DEMOCRAT-IA</span>
+          <Logo size="md" />
         </Link>
       </header>
 

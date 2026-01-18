@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight, Users, Brain, Scale, Shield, BarChart3, Vote } from 'lucide-react'
+import { ArrowRight, Users, Brain, Shield, BarChart3, Vote, Scale } from 'lucide-react'
+import { Logo } from '@/components/Logo'
 
 export default function Home() {
   return (
@@ -7,12 +8,7 @@ export default function Home() {
       {/* Header */}
       <header className="fixed top-0 w-full z-50 bg-slate-900/80 backdrop-blur-md border-b border-slate-700">
         <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-bleu-500 to-bleu-700 flex items-center justify-center">
-              <Scale className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-bold text-white">DEMOCRAT-IA</span>
-          </div>
+          <Logo size="md" />
           <div className="flex items-center gap-4">
             <Link
               href="/connexion"
@@ -194,12 +190,7 @@ export default function Home() {
       {/* Footer */}
       <footer className="py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-700">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-bleu-500 to-bleu-700 flex items-center justify-center">
-              <Scale className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-lg font-bold text-white">DEMOCRAT-IA</span>
-          </div>
+          <Logo size="sm" />
           <div className="flex gap-6 text-slate-400 text-sm">
             <Link href="/mentions-legales" className="hover:text-white transition-colors">Mentions légales</Link>
             <Link href="/confidentialite" className="hover:text-white transition-colors">Confidentialité</Link>
