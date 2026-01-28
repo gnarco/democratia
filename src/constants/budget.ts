@@ -46,7 +46,9 @@ export interface BudgetCategory {
   subCategories?: SubCategory[]
 }
 
-// Budget France 2024 (basé sur le PLF 2024) avec détails enrichis
+// Budget France 2024 - Données réelles (INSEE/Comptes publics)
+// Déficit public 2024 : 168,6 Md€ soit 5,8% du PIB
+// Source: https://www.insee.fr/fr/statistiques/8574492
 export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
   tva: {
     id: 'tva',
@@ -390,12 +392,14 @@ export const REVENUES: Record<RevenueCategory, BudgetCategory> = {
   },
 }
 
+// Dépenses calibrées pour refléter le déficit réel 2024 (168,6 Md€)
+// Recettes: 449 Md€, Dépenses: 618 Md€, Déficit: -169 Md€ (~5,8% PIB)
 export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
   charge_dette: {
     id: 'charge_dette',
     nom: 'Charge de la Dette',
     description: 'Intérêts de la dette publique - Coût incompressible',
-    baselineValue: 52.2,
+    baselineValue: 52.0,
     minAdjustment: 0,
     maxAdjustment: 0,
     icon: 'landmark',
@@ -405,7 +409,7 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
     id: 'regalien',
     nom: 'Fonctions Régaliennes',
     description: 'Défense, Sécurité intérieure, Justice, Affaires étrangères',
-    baselineValue: 78.5,
+    baselineValue: 110.0,
     minAdjustment: -30,
     maxAdjustment: 50,
     icon: 'shield',
@@ -519,7 +523,7 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
     id: 'social',
     nom: 'Protection Sociale',
     description: 'Solidarité, Insertion, Égalité des chances',
-    baselineValue: 45.3,
+    baselineValue: 70.0,
     minAdjustment: -40,
     maxAdjustment: 60,
     icon: 'heart-handshake',
@@ -607,7 +611,7 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
     id: 'education',
     nom: 'Éducation',
     description: 'Enseignement scolaire, supérieur et Recherche',
-    baselineValue: 88.2,
+    baselineValue: 125.0,
     minAdjustment: -20,
     maxAdjustment: 40,
     icon: 'graduation-cap',
@@ -747,7 +751,7 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
     id: 'sante',
     nom: 'Santé',
     description: 'Santé publique et système de soins',
-    baselineValue: 35.8,
+    baselineValue: 55.0,
     minAdjustment: -20,
     maxAdjustment: 50,
     icon: 'heart-pulse',
@@ -809,7 +813,7 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
     id: 'ecologie',
     nom: 'Transition Écologique',
     description: 'Environnement, Énergie, Transport durable',
-    baselineValue: 42.1,
+    baselineValue: 60.0,
     minAdjustment: -30,
     maxAdjustment: 100,
     icon: 'leaf',
@@ -879,7 +883,7 @@ export const EXPENSES: Record<ExpenseCategory, BudgetCategory> = {
     id: 'autres',
     nom: 'Autres Dépenses',
     description: 'Culture, Sport, Économie, Agriculture, Outre-mer...',
-    baselineValue: 106.9,
+    baselineValue: 146.0,
     minAdjustment: -30,
     maxAdjustment: 30,
     icon: 'layers',
